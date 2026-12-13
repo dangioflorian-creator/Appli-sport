@@ -22,9 +22,22 @@ export class MuscuDB extends Dexie {
 
 export const db = new MuscuDB();
 
-export async function initDb(): Promise<void> {
-  await db.transaction('rw', db.exercises, async () => {
-    if ((await db.exercises.count()) === 0) await db.exercises.bulkAdd(LIBRARY.map((e) => ({ ...e })));
+export const LIBRARY_VERSION = 2;
+
+/** Ajoute ou met à jour les exercices fournis, sans toucher aux exercices perso ni au drapeau « archivé ». */
+export async function syncLibrary(): Promise<void> {
+  await db.transaction('rw', db.exercises, db.meta, async () => {
+    const v = (await db.meta.get('libraryVersion'))?.value as number | undefined;
+    if (v !== undefined && v >= LIBRARY_VERSION) return;
+    const existing = new Map((await db.exercises.toArray()).map((e) => [e.id, e]));
+    const rows = LIBRARY.filter((e) => !existing.get(e.id)?.custom)
+      .map((e) => ({ ...e, archived: existing.get(e.id)?.archived ?? false }));
+    await db.exercises.bulkPut(rows);
+    await db.meta.put({ key: 'libraryVersion', value: LIBRARY_VERSION });
   });
+}
+
+export async function initDb(): Promise<void> {
+  await syncLibrary();
   try { await navigator.storage?.persist?.(); } catch { /* indisponible */ }
 }

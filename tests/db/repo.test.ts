@@ -52,3 +52,18 @@ describe('repo', () => {
     expect(await getMeta('x')).toBeUndefined();
   });
 });
+
+describe('syncLibrary', () => {
+  it('ajoute les nouveaux exercices sans toucher aux perso ni aux archivés', async () => {
+    const old = LIBRARY.slice(0, 3);
+    await db.exercises.bulkAdd([...old.map((e) => ({ ...e })), { ...LIBRARY.find((e) => e.id === 'squat')!, archived: true }]);
+    const perso = await createCustomExercise({ name: 'Perso', kind: 'load', dumbbell: false });
+    await initDb();
+    const all = await listExercises({ includeArchived: true });
+    expect(all.length).toBe(LIBRARY.length + 1);
+    expect((await getExercise('squat'))?.archived).toBe(true);
+    expect(await getExercise(perso.id)).toEqual(perso);
+    await initDb();
+    expect((await listExercises({ includeArchived: true })).length).toBe(LIBRARY.length + 1);
+  });
+});
