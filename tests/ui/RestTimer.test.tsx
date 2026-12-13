@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/preact
 import { db } from '../../src/db/db';
 import * as st from '../../src/ui/state';
 import { RestTimer } from '../../src/ui/components/RestTimer';
+import { RestAlert } from '../../src/ui/components/RestAlert';
 
 beforeEach(async () => {
   await db.delete(); await db.open();
@@ -22,14 +23,14 @@ describe('RestTimer', () => {
   });
   it('flash une fois à la fin du repos', async () => {
     st.now.value = 1_030_000;
-    render(<RestTimer />);
+    render(<><RestTimer /><RestAlert /></>);
     expect(screen.queryByTestId('rest-flash')).toBeNull();
     act(() => { st.now.value = 1_200_000; });
     expect(screen.getAllByTestId('rest-flash')).toHaveLength(1);
   });
   it('pas de flash si le repos était déjà fini à l’ouverture', () => {
     st.now.value = 1_500_000;
-    render(<RestTimer />);
+    render(<><RestTimer /><RestAlert /></>);
     expect(screen.queryByTestId('rest-flash')).toBeNull();
   });
   it('Passer arrête le repos', async () => {

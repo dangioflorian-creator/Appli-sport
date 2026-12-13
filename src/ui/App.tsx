@@ -5,6 +5,7 @@ import { ActiveSession } from './screens/ActiveSession';
 import { active } from './state';
 import { Settings } from './screens/Settings';
 import { BackupReminder } from './components/BackupReminder';
+import { RestAlert } from './components/RestAlert';
 
 type Tab = 'home' | 'templates' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -18,9 +19,10 @@ export function App() {
   const [createKey, setCreateKey] = useState(0);
   const [sessionOpen, setSessionOpen] = useState(true);
 
-  if (active.value && sessionOpen) return <ActiveSession onMinimize={() => setSessionOpen(false)} />;
-
   return (
+    <>
+      <RestAlert />
+      {active.value && sessionOpen ? <ActiveSession onMinimize={() => setSessionOpen(false)} /> : (
     <div class="app">
       <main class="screen">
         {tab === 'home' && <BackupReminder onOpen={() => setTab('settings')} />}
@@ -38,5 +40,7 @@ export function App() {
         ))}
       </nav>
     </div>
+      )}
+    </>
   );
 }
