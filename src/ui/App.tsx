@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
 import { Home } from './screens/Home';
 import { Templates } from './screens/Templates';
+import { ActiveSession } from './screens/ActiveSession';
+import { active } from './state';
 
 type Tab = 'home' | 'templates' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -12,8 +14,9 @@ const TABS: { id: Tab; label: string }[] = [
 export function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [createKey, setCreateKey] = useState(0);
-  const [sessionOpen, setSessionOpen] = useState(false);
-  void sessionOpen;
+  const [sessionOpen, setSessionOpen] = useState(true);
+
+  if (active.value && sessionOpen) return <ActiveSession onMinimize={() => setSessionOpen(false)} />;
 
   return (
     <div class="app">

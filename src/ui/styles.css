@@ -53,3 +53,31 @@ input.mini { width: 64px; min-height: 36px; text-align: center; }
 .chip { min-height: 34px; font-size: 14px; border-radius: 999px; padding: 0 12px; }
 .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 input.check { width: 22px; min-height: 22px; accent-color: var(--accent); }
+.center { text-align: center; }
+.wrap { flex-wrap: wrap; }
+.menu { margin: 10px 0 4px; }
+.menu button { min-height: 38px; font-size: 14px; }
+.session { padding: calc(8px + env(safe-area-inset-top)) 12px calc(110px + env(safe-area-inset-bottom)); min-height: 100dvh; }
+.session-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; position: sticky; top: 0; z-index: 5;
+  background: var(--bg); padding: 6px 0; }
+.sets { margin: 12px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+.set, .set-head { display: grid; grid-template-columns: 28px 1fr 1fr 84px; gap: 6px; align-items: center; }
+.set-head span { text-align: center; }
+.set-n { text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.set.done .stepper { opacity: .55; }
+.stepper { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stepper input { border: none; background: none; text-align: center; padding: 0; min-width: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stepper .step { min-width: 32px; padding: 0; font-size: 20px; border-radius: 0; color: var(--muted); }
+button.validate { background: var(--text); color: var(--bg); border: none; font-weight: 600; padding: 0 6px; font-size: 15px; }
+.set.done button.icon { color: var(--accent); font-size: 20px; }
+.rest-bar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; gap: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.rest-bar.over { border-color: var(--accent); }
+.rest-time { flex: 1; text-align: center; }
+.rest-time span:first-child { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rest-flash { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: var(--accent); animation: flash 1.6s ease-out forwards; }
+@keyframes flash { 0%, 50% { opacity: .9 } 25%, 75% { opacity: .1 } 100% { opacity: 0 } }
+.dialog-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; }
+.dialog { width: 100%; background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+.dialog p { margin: 0 0 6px; font-size: 17px; }
+button.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
