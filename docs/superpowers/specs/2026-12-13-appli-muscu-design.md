@@ -1,0 +1,94 @@
+# Appli de suivi de musculation — Design
+
+Date : 2026-12-13
+
+## Intention
+
+Une application personnelle, pour un seul utilisateur, qui pratique la musculation en salle (Basic-Fit) sur un split **PPL** (Push / Pull / Legs). Aujourd'hui, il ne note rien. Il veut une appli **simple et intuitive** qui rende sa pratique plus simple : suivre une séance en direct (exercice, charge, répétitions, temps de repos, tout au même endroit) et voir ses progrès de charge dans le temps.
+
+Critère de succès : à la salle, téléphone en main entre deux séries, noter une série prend quelques secondes (idéalement un seul tap), et après quelques semaines il voit d'un coup d'œil qu'il monte en charge.
+
+## Objectifs
+
+- Suivre une séance en direct : exercices, séries (charge × répétitions), minuteur de repos, sur un seul écran.
+- Partir d'un modèle de séance (Push, Pull, Legs) et le modifier librement pendant la séance.
+- Montrer les progrès : une courbe par exercice, les records, l'historique et la régularité.
+- Fonctionner sans réseau, données stockées uniquement sur l'iPhone.
+
+## Non-objectifs
+
+- Pas de compte, de connexion, de serveur ni de synchronisation entre appareils.
+- Pas de partage social, pas de nutrition, pas de cardio ni de suivi du poids du corps.
+- Pas de coaching ni de génération automatique de programme.
+- Pas de version Android ou desktop dédiée (elle s'ouvrira dans un navigateur, mais elle est conçue et testée pour iPhone).
+
+## Anti-objectifs (échec même si « ça marche »)
+
+- Noter une série demande plusieurs écrans ou beaucoup de saisie au clavier.
+- L'appli devient une usine à statistiques et à réglages.
+- Perdre des données de séances sans que l'utilisateur l'ait voulu.
+- Dépendre du réseau à la salle.
+
+## Contraintes
+
+- iPhone, Safari, appli web installée sur l'écran d'accueil (« Ajouter à l'écran d'accueil »), en mode plein écran (standalone).
+- Hors ligne complet après la première ouverture.
+- Données locales uniquement (IndexedDB).
+- Interface en français, charges en kg.
+- Utilisation à une main, avec de grandes cibles tactiles et un contraste lisible sous l'éclairage de la salle.
+- Gratuit : pas de compte développeur Apple, pas de Mac.
+
+## Approches envisagées
+
+| Approche | Avantages | Inconvénients |
+|---|---|---|
+| **A. Appli web installable (PWA)** — **retenue** | Gratuite, pas de Mac, testable entièrement côté développeur, mises à jour automatiques, hors ligne | Pas d'alerte fiable écran verrouillé pour le repos, pas de vibration sur iOS, données perdues si l'appli est supprimée de l'écran d'accueil |
+| B. Appli iOS native (SwiftUI) | Meilleur ressenti, minuteur qui sonne écran verrouillé, Live Activity | Mac + Xcode obligatoires, compte Apple à 99 $/an sinon réinstallation tous les 7 jours, non testable depuis l'environnement de développement |
+| C. React Native / Expo | Notifications locales possibles | Cumule les contraintes (ordinateur à proximité ou compte Apple) sans vraie simplification ; écartée |
+
+L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne de manière fiable que lorsque l'appli est ouverte au premier plan.
+
+## Ce qui a été décidé
+
+### Modèles de séance
+- Trois modèles fournis au premier lancement : **Push, Pull, Legs**, avec une liste d'exercices courants pour chacun (contenu exact : choix du développeur, modifiable).
+- L'utilisateur peut créer, renommer, supprimer et réordonner des modèles et leurs exercices.
+- Chaque exercice d'un modèle a un nombre de séries par défaut (par ex. 3) et un temps de repos par défaut (par ex. 2:00).
+
+### Séance en cours (écran principal)
+- Démarrer une séance en un tap depuis un modèle, ou démarrer une **séance vide**.
+- Pendant la séance : ajouter un exercice, en retirer un, en remplacer un, réordonner, ajouter ou retirer une série.
+- Les modifications faites pendant une séance **ne changent pas le modèle** (sauf action explicite « Mettre à jour le modèle » à la fin, décision du développeur sur l'ergonomie exacte).
+- Pour chaque exercice : la performance de la **dernière fois** est affichée (« dernière : 60 kg × 8 »), et les champs de chaque série sont **pré-remplis** avec les valeurs de la série correspondante de la dernière séance où cet exercice a été fait. Sans historique, les champs sont vides.
+- Valider une série = un tap. Les valeurs restent modifiables avant et après validation (stepper ±2,5 kg pour la charge, ±1 pour les répétitions, saisie directe aussi possible).
+- Valider une série **démarre automatiquement le minuteur de repos** de l'exercice. Le minuteur est visible en permanence sur l'écran de séance, on peut le passer ou ajouter ±15 s. Un son est joué à la fin si l'appli est au premier plan.
+- Quand une série bat le record de l'exercice, elle est marquée 🏆 immédiatement.
+- Une séance en cours survit à la fermeture de l'appli ou au verrouillage du téléphone : elle est sauvegardée à chaque action et reprise à la réouverture. Le minuteur est calculé à partir d'heures absolues, pas d'un compteur.
+- « Terminer » enregistre la séance (durée, exercices, séries validées). Les séries non validées ne sont pas enregistrées.
+
+### Bibliothèque d'exercices
+- Une liste d'exercices de musculation courants est fournie, et l'utilisateur peut créer ses propres exercices.
+- L'ajout d'exercice pendant une séance se fait par une recherche rapide dans cette liste.
+
+### Progrès
+1. **Courbe par exercice** : pour chaque séance, la charge de la meilleure série, au fil du temps.
+2. **Records** : le record d'un exercice est la charge la plus lourde soulevée, et à charge égale, le plus de répétitions. Il est affiché sur la fiche de l'exercice avec sa date.
+3. **Historique** : la liste des séances passées (date, nom, durée), chacune consultable en détail, modifiable et supprimable.
+4. **Régularité** : le nombre de séances par semaine sur les derniers mois.
+
+### Données
+- Stockage local IndexedDB.
+- **Export** de toutes les données en fichier JSON (via la feuille de partage iOS ou un téléchargement) et **import** de ce fichier pour restaurer. Un rappel discret est affiché si la dernière sauvegarde date de plus de 30 jours.
+- Demander le stockage persistant (`navigator.storage.persist()`) lorsque c'est possible.
+
+### Mise en ligne
+- Site statique en HTTPS, gratuit (GitHub Pages proposé). L'hébergement exact sera choisi avec l'utilisateur au moment du déploiement.
+
+## Laissé au développeur
+
+- Le framework et les bibliothèques (léger, rapide à charger, compatible avec un fonctionnement hors ligne).
+- Le style visuel exact. Ligne directrice : sombre, sobre, très lisible, gros boutons.
+- La navigation entre écrans (par ex. onglets en bas : Séance / Historique / Progrès / Modèles).
+- Le contenu précis des modèles PPL et de la bibliothèque d'exercices.
+- L'écran reste allumé pendant une séance (Wake Lock) quand iOS le permet, sinon rien.
+- Les valeurs par défaut (séries, temps de repos, pas d'incrément).
