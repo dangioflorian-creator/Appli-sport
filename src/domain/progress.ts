@@ -35,7 +35,8 @@ export function personalRecord(exerciseId: string, kind: ExerciseKind, sessions:
   let best: SetLike | null = null;
   let at = 0;
   for (const { s, sets } of doneSetsBySession(exerciseId, sessions)) {
-    const b = bestSet(kind, best ? [best, ...sets] : sets);
+    const pool: SetLike[] = best ? [best, ...sets] : sets;
+    const b: SetLike | null = bestSet<SetLike>(kind, pool);
     if (b && b !== best) { best = b; at = s.startedAt; }
   }
   return best ? { set: best, at } : null;
