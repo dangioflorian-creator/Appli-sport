@@ -1,0 +1,52 @@
+export const GROUPS = [
+  { id: 'pecs', label: 'Pectoraux' },
+  { id: 'epaules', label: 'Épaules' },
+  { id: 'bras', label: 'Bras' },
+  { id: 'dos', label: 'Dos' },
+  { id: 'tronc', label: 'Abdos / lombaires' },
+  { id: 'jambes-avant', label: 'Avant des jambes' },
+  { id: 'jambes-arriere', label: 'Arrière des jambes / fessiers' },
+  { id: 'mollets', label: 'Mollets' },
+] as const;
+export type GroupId = (typeof GROUPS)[number]['id'];
+
+export const MUSCLES = [
+  { id: 'pecs-haut', label: 'Pectoraux (haut)', group: 'pecs' },
+  { id: 'pecs-milieu', label: 'Pectoraux (milieu)', group: 'pecs' },
+  { id: 'delt-avant', label: 'Deltoïdes avant', group: 'epaules' },
+  { id: 'delt-lateral', label: 'Deltoïdes latéraux', group: 'epaules' },
+  { id: 'delt-arriere', label: 'Deltoïdes arrière', group: 'epaules' },
+  { id: 'triceps', label: 'Triceps', group: 'bras' },
+  { id: 'biceps', label: 'Biceps', group: 'bras' },
+  { id: 'avant-bras', label: 'Avant-bras', group: 'bras' },
+  { id: 'dos-largeur', label: 'Dos (largeur)', group: 'dos' },
+  { id: 'dos-epaisseur', label: 'Dos (épaisseur)', group: 'dos' },
+  { id: 'trapezes', label: 'Trapèzes', group: 'dos' },
+  { id: 'lombaires', label: 'Lombaires', group: 'tronc' },
+  { id: 'abdos', label: 'Abdominaux', group: 'tronc' },
+  { id: 'quadriceps', label: 'Quadriceps', group: 'jambes-avant' },
+  { id: 'adducteurs', label: 'Adducteurs', group: 'jambes-avant' },
+  { id: 'ischios', label: 'Ischio-jambiers', group: 'jambes-arriere' },
+  { id: 'fessiers', label: 'Fessiers', group: 'jambes-arriere' },
+  { id: 'mollets', label: 'Mollets', group: 'mollets' },
+] as const satisfies readonly { id: string; label: string; group: GroupId }[];
+
+export const PATTERNS = [
+  { id: 'poussee-horizontale', label: 'Poussée horizontale' },
+  { id: 'poussee-inclinee', label: 'Poussée inclinée' },
+  { id: 'poussee-verticale', label: 'Poussée verticale' },
+  { id: 'tirage-vertical', label: 'Tirage vertical' },
+  { id: 'tirage-horizontal', label: 'Tirage horizontal' },
+  { id: 'flexion-coude', label: 'Flexion du coude' },
+  { id: 'extension-coude', label: 'Extension du coude' },
+  { id: 'elevation-laterale', label: 'Élévation latérale' },
+  { id: 'ecarte', label: 'Écarté' },
+  { id: 'squat', label: 'Squat' },
+  { id: 'charniere-hanche', label: 'Charnière de hanche' },
+  { id: 'fente', label: 'Fente' },
+  { id: 'extension-genou', label: 'Extension du genou' },
+  { id: 'flexion-genou', label: 'Flexion du genou' },
+  { id: 'mollets', label: 'Mollets' },
+  { id: 'gainage', label: 'Gainage' },
+  { id: 'flexion-tronc', label: 'Flexion du tronc' },
+] as const;
