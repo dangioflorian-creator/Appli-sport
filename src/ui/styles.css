@@ -114,3 +114,9 @@ button.danger { background: var(--danger); border-color: var(--danger); color: #
 .muscle-grid.head { min-height: 0; }
 textarea, select { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
 select { min-height: 44px; }
+.targets { margin: 10px 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.meter { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 6px 0; }
+.meter-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .2s; }
+.tag { margin: 4px 0 0; }
+.tag.warn { color: #f5b14c; }
+.tag.good { color: var(--accent); }

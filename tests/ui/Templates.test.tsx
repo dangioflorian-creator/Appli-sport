@@ -63,4 +63,49 @@ describe('Templates', () => {
     fireEvent.click(screen.getByText('Nouvelle séance'));
     expect(screen.getByLabelText('Nom de la séance').tagName).toBe('INPUT');
   });
+
+});
+
+describe('Complétion du modèle', () => {
+  const tpl = (targets: string[], ids: string[]) => st.upsertTemplate({ id: 't1', name: 'A', order: 0, createdAt: 0, targets: targets as never,
+    exercises: ids.map((exerciseId) => ({ exerciseId, sets: 3, restSec: 120 })) });
+
+  it('preset Push + couché + incliné → 60 %', async () => {
+    await tpl([], ['developpe-couche', 'developpe-incline']);
+    render(<Templates />);
+    fireEvent.click(screen.getByText('A'));
+    fireEvent.click(screen.getByRole('button', { name: 'Push' }));
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('60');
+    expect(screen.getByText('Manque : Deltoïdes latéraux')).toBeTruthy();
+    expect(screen.getByText('✓ complète : Pectoraux (haut)')).toBeTruthy();
+  });
+
+  it('signale un exercice redondant', async () => {
+    await tpl(['pecs-milieu'], ['developpe-couche']);
+    render(<Templates />);
+    fireEvent.click(screen.getByText('A'));
+    fireEvent.click(screen.getByText('+ Ajouter un exercice'));
+    fireEvent.input(screen.getByPlaceholderText('Rechercher un exercice'), { target: { value: 'couché haltères' } });
+    fireEvent.click(screen.getByText('Développé couché haltères'));
+    expect(screen.getByText('⚠ redondant avec Développé couché')).toBeTruthy();
+  });
+
+  it('sans cible : invite, pas de barre', async () => {
+    await tpl([], ['developpe-couche']);
+    render(<Templates />);
+    fireEvent.click(screen.getByText('A'));
+    expect(screen.getByText('Choisis les muscles ciblés pour voir la complétion')).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('enregistre les muscles ciblés', async () => {
+    await tpl([], ['developpe-couche']);
+    render(<Templates />);
+    fireEvent.click(screen.getByText('A'));
+    fireEvent.click(screen.getByRole('button', { name: 'Jambes' }));
+    fireEvent.click(screen.getByText('Ajuster muscle par muscle'));
+    fireEvent.click(screen.getByRole('button', { name: 'Mollets', pressed: true }));
+    fireEvent.click(screen.getByText('Enregistrer'));
+    await waitFor(() => expect(st.templates.value[0].targets).toEqual(['quadriceps', 'ischios', 'fessiers', 'adducteurs']));
+  });
 });
