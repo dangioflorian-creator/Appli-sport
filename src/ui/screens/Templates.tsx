@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { exerciseById, nextOrder, removeTemplate, templates, upsertTemplate } from '../state';
 import { newId } from '../../domain/session';
 import { DEFAULTS, type Template } from '../../domain/types';
@@ -57,6 +57,13 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
   const [nameError, setNameError] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const [showMuscles, setShowMuscles] = useState(false);
+  const [reveal, setReveal] = useState<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reveal === null || picking) return;
+    listRef.current?.querySelectorAll('[data-tpl-ex]')[reveal]?.scrollIntoView?.({ block: 'center' });
+    setReveal(null);
+  }, [reveal, picking]);
   const nameRef = useRef<HTMLInputElement>(null);
   const setEx = (i: number, patch: Partial<Template['exercises'][number]>) =>
     setT({ ...t, exercises: t.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
@@ -75,7 +82,7 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
     return (
       <>
         <ExercisePicker onClose={() => setPicking(false)} onInfo={setInfo}
-          onPick={(id) => { setT({ ...t, exercises: [...t.exercises, { exerciseId: id, sets: DEFAULTS.sets, restSec: DEFAULTS.restSec }] }); setPicking(false); }} />
+          onPick={(id) => { setT({ ...t, exercises: [...t.exercises, { exerciseId: id, sets: DEFAULTS.sets, restSec: DEFAULTS.restSec }] }); setReveal(t.exercises.length); setPicking(false); }} />
         {sheet}
       </>
     );
@@ -97,9 +104,9 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
       </label>
       {nameError && <p class="error small">Donne un nom à ta séance</p>}
       <Targets t={t} setT={setT} open={showMuscles} setOpen={setShowMuscles} />
-      <div class="stack">
+      <div class="stack" ref={listRef}>
         {t.exercises.map((e, i) => (
-          <div key={i} class="card">
+          <div key={i} class="card" data-tpl-ex>
             <div class="row between">
               <span class="title">{exerciseById.value.get(e.exerciseId)?.name ?? '?'}</span>
               <span>

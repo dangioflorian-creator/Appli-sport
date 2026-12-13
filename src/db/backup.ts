@@ -64,8 +64,10 @@ export function parseBackup(raw: string): BackupFile {
 /** Remplace toutes les données. La copie de l'existant doit être faite AVANT par l'appelant. */
 export async function importAll(raw: string, _now: number): Promise<void> {
   const parsed = parseBackup(raw);
-  await db.transaction('rw', db.exercises, db.templates, db.sessions, async () => {
+  await db.transaction('rw', [db.exercises, db.templates, db.sessions, db.meta], async () => {
     await Promise.all([db.exercises.clear(), db.templates.clear(), db.sessions.clear()]);
+    // La sauvegarde peut dater d'une bibliothèque plus ancienne : la resynchroniser au prochain démarrage.
+    await db.meta.delete('libraryVersion');
     await db.exercises.bulkPut(parsed.exercises);
     await db.templates.bulkPut(parsed.templates);
     await db.sessions.bulkPut(parsed.sessions);

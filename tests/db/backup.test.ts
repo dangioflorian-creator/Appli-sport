@@ -84,3 +84,18 @@ describe('sauvegarde', () => {
     expect(await db.meta.get('lastBackupAt')).toBeUndefined();
   });
 });
+
+describe('import d’une sauvegarde ancienne', () => {
+  it('la bibliothèque complète revient au démarrage suivant, perso et archivés conservés', async () => {
+    await seed();
+    await db.exercises.update('squat', { archived: true });
+    const old = await exportAll(1);
+    old.exercises = old.exercises.filter((e) => e.custom || ['squat', 'developpe-couche'].includes(e.id));
+    await importAll(JSON.stringify(old), 5);
+    await initDb();
+    const all = await listExercises({ includeArchived: true });
+    expect(all.length).toBeGreaterThanOrEqual(150);
+    expect(all.find((e) => e.id === 'squat')!.archived).toBe(true);
+    expect(all.find((e) => e.name === 'Perso')!.custom).toBe(true);
+  });
+});

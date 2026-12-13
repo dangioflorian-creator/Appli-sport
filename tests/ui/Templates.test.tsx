@@ -109,3 +109,16 @@ describe('Complétion du modèle', () => {
     await waitFor(() => expect(st.templates.value[0].targets).toEqual(['quadriceps', 'ischios', 'fessiers', 'adducteurs']));
   });
 });
+
+describe('Ajout d’exercice', () => {
+  it('fait défiler jusqu’au nouvel exercice', async () => {
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.textContent ?? ''); };
+    render(<Templates />);
+    fireEvent.click(screen.getByText('Nouvelle séance'));
+    fireEvent.click(screen.getByText('+ Ajouter un exercice'));
+    fireEvent.input(screen.getByPlaceholderText('Rechercher un exercice'), { target: { value: 'squat' } });
+    fireEvent.click(screen.getByText('Squat', { exact: true }));
+    await waitFor(() => expect(seen.some((t) => t.includes('Squat'))).toBe(true));
+  });
+});

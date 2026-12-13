@@ -18,7 +18,7 @@ export function Home({ onCreate, onOpenSession }: Props) {
       {list.length === 0 ? (
         <div class="empty stack">
           <p class="muted">Crée tes propres séances, ou lance-toi directement.</p>
-          <button class="primary" onClick={onCreate} disabled={!!running}>Créer une séance</button>
+          <button class="primary" onClick={onCreate}>Créer une séance</button>
           <button onClick={() => go(null)} disabled={!!running}>Séance vide</button>
         </div>
       ) : (
