@@ -1,14 +1,13 @@
-import { render, screen } from '@testing-library/preact';
+import { render, screen, within } from '@testing-library/preact';
 import { describe, it, expect } from 'vitest';
 import { App } from '../../src/ui/App';
 
 describe('App', () => {
   it('affiche la barre d’onglets', () => {
     render(<App />);
-    const nav = screen.getByRole('navigation');
-    expect(nav).toBeTruthy();
-    expect(screen.getByText('Démarrer')).toBeTruthy();
-    expect(screen.getByText('Séances')).toBeTruthy();
-    expect(screen.getByText('Réglages')).toBeTruthy();
+    const nav = within(screen.getByRole('navigation'));
+    expect(nav.getByText('Démarrer')).toBeTruthy();
+    expect(nav.getByText('Séances')).toBeTruthy();
+    expect(nav.getByText('Réglages')).toBeTruthy();
   });
 });

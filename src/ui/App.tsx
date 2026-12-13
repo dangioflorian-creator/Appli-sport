@@ -1,4 +1,6 @@
 import { useState } from 'preact/hooks';
+import { Home } from './screens/Home';
+import { Templates } from './screens/Templates';
 
 type Tab = 'home' | 'templates' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -9,12 +11,21 @@ const TABS: { id: Tab; label: string }[] = [
 
 export function App() {
   const [tab, setTab] = useState<Tab>('home');
+  const [createKey, setCreateKey] = useState(0);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  void sessionOpen;
+
   return (
     <div class="app">
-      <main class="screen">{null}</main>
+      <main class="screen">
+        {tab === 'home' && (
+          <Home onCreate={() => { setCreateKey((k) => k + 1); setTab('templates'); }} onOpenSession={() => setSessionOpen(true)} />
+        )}
+        {tab === 'templates' && <Templates key={createKey} startNew={createKey > 0} />}
+      </main>
       <nav class="tabs">
         {TABS.map((t) => (
-          <button key={t.id} class={t.id === tab ? 'tab active' : 'tab'} onClick={() => setTab(t.id)}>
+          <button key={t.id} class={t.id === tab ? 'tab active' : 'tab'} onClick={() => { setCreateKey(0); setTab(t.id); }}>
             {t.label}
           </button>
         ))}

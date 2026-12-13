@@ -26,3 +26,30 @@ h2 { font-size: 17px; font-weight: 600; margin: 0; }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; align-items: center; gap: 10px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.small { font-size: 13px; }
+.title { font-weight: 600; font-size: 17px; }
+.grow { flex: 1; }
+.left { text-align: left; }
+.between { justify-content: space-between; }
+button.plain { background: none; border: none; padding: 0; }
+button.icon { min-width: 40px; padding: 0 8px; font-size: 17px; }
+.empty { margin-top: 30vh; text-align: center; }
+.banner { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--accent); color: #0b0b0c;
+  border: none; font-weight: 600; margin-bottom: 16px; }
+.card-button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px; min-height: 64px; text-align: left; }
+.title-input { font-size: 22px; font-weight: 700; background: none; border: none; padding: 0; margin: 16px 0; min-height: 48px; }
+input.mini { width: 64px; min-height: 36px; text-align: center; }
+.sheet { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto;
+  padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+.sheet-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; position: sticky; top: 0; background: var(--bg); padding-bottom: 8px; }
+.list { display: flex; flex-direction: column; }
+.list-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.list-item { flex: 1; text-align: left; background: none; border: none; border-radius: 0; min-height: 52px; padding: 0 4px; }
+.list-item.accent { color: var(--accent); border-bottom: 1px solid var(--line); }
+.segmented { display: flex; background: var(--surface); border-radius: var(--radius); padding: 3px; border: 1px solid var(--line); }
+.segmented button { flex: 1; border: none; background: none; min-height: 38px; font-size: 14px; }
+.segmented button.on { background: var(--line); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { min-height: 34px; font-size: 14px; border-radius: 999px; padding: 0 12px; }
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+input.check { width: 22px; min-height: 22px; accent-color: var(--accent); }
