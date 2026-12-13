@@ -32,12 +32,13 @@ export function exerciseSeries(exerciseId: string, kind: ExerciseKind, sessions:
 }
 
 export function personalRecord(exerciseId: string, kind: ExerciseKind, sessions: Session[]): { set: SetLike; at: number } | null {
-  let out: { set: SetLike; at: number } | null = null;
+  let best: SetLike | null = null;
+  let at = 0;
   for (const { s, sets } of doneSetsBySession(exerciseId, sessions)) {
-    const b: SetLike | null = bestSet(kind, out ? [out.set, ...sets] : sets);
-    if (b && b !== out?.set) out = { set: b, at: s.startedAt };
+    const b = bestSet(kind, best ? [best, ...sets] : sets);
+    if (b && b !== best) { best = b; at = s.startedAt; }
   }
-  return out;
+  return best ? { set: best, at } : null;
 }
 
 export function exercisesDone(sessions: Session[]): { exerciseId: string; lastAt: number; count: number }[] {
