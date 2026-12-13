@@ -128,3 +128,10 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 - Le contenu précis de la bibliothèque d'exercices fournie.
 - L'écran reste allumé pendant une séance (Wake Lock) quand iOS le permet, sinon rien.
 - Les valeurs par défaut (séries, temps de repos, pas d'incrément).
+
+## Choix du développeur déjà arrêtés (à vérifier par l'utilisateur)
+
+- Hub « Semaine » : la complétion du corps entier se mesure sur des **grands groupes musculaires** (pecs, épaules, bras, dos, abdos/lombaires, jambes avant, jambes arrière/fessiers, mollets), pas sur chaque muscle fin, pour éviter un « il manque quelque chose » permanent. Même règle de couverture que pour les modèles.
+- Import : **remplace** les données actuelles, après confirmation, et un export automatique des données actuelles est fait juste avant.
+- Haltères : la charge saisie est celle **d'un haltère**, et le champ l'indique clairement.
+- Mise en ligne : il faudra un compte GitHub (ou un autre hébergeur) au moment du déploiement.
