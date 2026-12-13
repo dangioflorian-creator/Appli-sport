@@ -34,7 +34,7 @@ export function exerciseSeries(exerciseId: string, kind: ExerciseKind, sessions:
 export function personalRecord(exerciseId: string, kind: ExerciseKind, sessions: Session[]): { set: SetLike; at: number } | null {
   let out: { set: SetLike; at: number } | null = null;
   for (const { s, sets } of doneSetsBySession(exerciseId, sessions)) {
-    const b = bestSet(kind, out ? [out.set, ...sets] : sets);
+    const b: SetLike | null = bestSet(kind, out ? [out.set, ...sets] : sets);
     if (b && b !== out?.set) out = { set: b, at: s.startedAt };
   }
   return out;
