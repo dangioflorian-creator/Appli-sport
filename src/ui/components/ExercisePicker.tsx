@@ -1,44 +1,82 @@
 import { useState } from 'preact/hooks';
-import { exercises, reloadExercises } from '../state';
+import { exerciseById, exercises, recentExerciseIds, reloadExercises } from '../state';
+import { CATEGORIES, categoryOf, type CategoryId } from '../../domain/categories';
+import type { Exercise } from '../../domain/types';
 import { archiveExercise, createCustomExercise } from '../../db/repo';
 import { GROUPS, MUSCLES } from '../../domain/muscles';
 import type { ExerciseKind, MuscleId } from '../../domain/types';
 import { KIND_LABEL, matches } from '../text';
 
-interface Props { onPick: (exerciseId: string) => void; onClose: () => void }
+interface Props { onPick: (exerciseId: string) => void; onClose: () => void; onInfo?: (exerciseId: string) => void }
+type Filter = 'all' | CategoryId;
 
-export function ExercisePicker({ onPick, onClose }: Props) {
+export function ExercisePicker({ onPick, onClose, onInfo }: Props) {
   const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
-  const list = exercises.value.filter((e) => matches(e.name, q));
 
   if (creating) return <CreateForm initialName={q.trim()} onCancel={() => setCreating(false)} onCreated={onPick} />;
+
+  let pool: Exercise[];
+  if (filter === 'recent') pool = recentExerciseIds.value.map((id) => exerciseById.value.get(id)).filter((e): e is Exercise => !!e && !e.archived);
+  else if (filter === 'custom') pool = exercises.value.filter((e) => e.custom);
+  else if (filter === 'all') pool = exercises.value;
+  else pool = exercises.value.filter((e) => categoryOf(e) === filter);
+  const list = pool.filter((e) => matches(e.name, q));
+
+  const row = (e: Exercise) => (
+    <div class="list-row" key={e.id} data-testid="exercise-row">
+      <button class="list-item" onClick={() => onPick(e.id)}>
+        <span>{e.name}</span>
+        {e.kind !== 'load' && <span class="muted small"> · {KIND_LABEL[e.kind]}</span>}
+      </button>
+      {onInfo && <button class="ghost icon" aria-label={`Fiche ${e.name}`} onClick={() => onInfo(e.id)}>ⓘ</button>}
+      {e.custom && (
+        <button class="ghost icon" aria-label={`Supprimer ${e.name}`}
+          onClick={async () => { if (confirm(`Supprimer « ${e.name} » de la liste ?`)) { await archiveExercise(e.id); await reloadExercises(); } }}>
+          ✕
+        </button>
+      )}
+    </div>
+  );
+
+  const sectioned = filter === 'all' && !q.trim();
+  const empty = filter === 'custom' ? 'Aucun exercice perso' : filter === 'recent' ? 'Aucun exercice récent' : 'Aucun exercice';
 
   return (
     <div class="sheet">
       <div class="sheet-head">
-        <input autoFocus placeholder="Rechercher un exercice" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
-        <button class="ghost" onClick={onClose}>Fermer</button>
+        <div class="stack grow">
+          <div class="row">
+            <input autoFocus placeholder="Rechercher un exercice" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+            <button class="ghost" onClick={onClose}>Fermer</button>
+          </div>
+          <div class="chips scroll" role="tablist">
+            {[{ id: 'all' as Filter, label: 'Tous' }, ...CATEGORIES].map((c) => (
+              <button key={c.id} role="tab" aria-selected={filter === c.id} class={filter === c.id ? 'chip on' : 'chip'}
+                onClick={() => setFilter(c.id)}>{c.label}</button>
+            ))}
+          </div>
+        </div>
       </div>
       <div class="list">
         {q.trim() && (
           <button class="list-item accent" onClick={() => setCreating(true)}>Créer « {q.trim()} »</button>
         )}
-        {list.map((e) => (
-          <div class="list-row" key={e.id}>
-            <button class="list-item" onClick={() => onPick(e.id)}>
-              <span>{e.name}</span>
-              {e.kind !== 'load' && <span class="muted small"> · {KIND_LABEL[e.kind]}</span>}
-            </button>
-            {e.custom && (
-              <button class="ghost icon" aria-label={`Supprimer ${e.name}`}
-                onClick={async () => { if (confirm(`Supprimer « ${e.name} » de la liste ?`)) { await archiveExercise(e.id); await reloadExercises(); } }}>
-                ✕
-              </button>
-            )}
-          </div>
-        ))}
-        {!list.length && !q.trim() && <p class="muted">Aucun exercice.</p>}
+        {sectioned
+          ? CATEGORIES.filter((c) => c.id !== 'recent' && c.id !== 'custom').map((c) => {
+              const items = list.filter((e) => categoryOf(e) === c.id);
+              return items.length ? (
+                <section key={c.id}>
+                  <h3 class="section-title">{c.label}</h3>
+                  {items.map(row)}
+                </section>
+              ) : null;
+            }).concat(list.some((e) => categoryOf(e) === null) ? [
+              <section key="other"><h3 class="section-title">Autres</h3>{list.filter((e) => categoryOf(e) === null).map(row)}</section>,
+            ] : [])
+          : list.map(row)}
+        {!list.length && !q.trim() && <p class="muted">{empty}</p>}
       </div>
     </div>
   );

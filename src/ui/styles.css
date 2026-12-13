@@ -86,3 +86,7 @@ button.danger { background: var(--danger); border-color: var(--danger); color: #
 .field { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 6px; }
 .field input { font-size: 18px; font-weight: 600; }
 .error { color: var(--danger); margin: 0 0 10px; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+.chips.scroll::-webkit-scrollbar { display: none; }
+.chips.scroll .chip { flex: none; }
+.section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 18px 4px 4px; }

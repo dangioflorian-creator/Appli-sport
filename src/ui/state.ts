@@ -13,6 +13,17 @@ export const active = signal<Session | null>(null);
 export const finished = signal<Session[]>([]);
 export const now = signal<number>(Date.now());
 
+/** Au plus 15 exercices distincts, du plus récent au plus ancien. */
+export const recentExerciseIds = computed(() => {
+  const out: string[] = [];
+  const sorted = [...finished.value].sort((a, b) => b.startedAt - a.startedAt);
+  for (const s of sorted) for (const e of s.exercises) {
+    if (!out.includes(e.exerciseId)) out.push(e.exerciseId);
+    if (out.length >= 15) return out;
+  }
+  return out;
+});
+
 let ticker: ReturnType<typeof setInterval> | null = null;
 function syncTicker() {
   if (active.value && !ticker) ticker = setInterval(() => { now.value = Date.now(); }, 1000);
