@@ -9,6 +9,7 @@ import { DEFAULTS, type Exercise, type Session } from '../../domain/types';
 import { Stepper } from '../components/Stepper';
 import { RestTimer, fmt } from '../components/RestTimer';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { ExerciseSheet } from '../components/ExerciseSheet';
 import { unlockAudio } from '../audio';
 import { setLabel } from './Progress';
 
@@ -46,6 +47,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
   const [picker, setPicker] = useState<null | { replace: number | null }>(null);
   const [menu, setMenu] = useState<number | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [tplName, setTplName] = useState('');
   useWakeLock();
   if (!s) return null;
@@ -53,12 +55,16 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
   const flags = recordFlags(s);
   const history = finished.value;
 
+  const sheet = info && <ExerciseSheet exerciseId={info} onClose={() => setInfo(null)} />;
   if (picker) {
     return (
-      <ExercisePicker onClose={() => setPicker(null)} onPick={async (id) => {
-        await act((x) => (picker.replace === null ? addExercise(x, id, history) : replaceExercise(x, picker.replace, id, history)));
-        setPicker(null);
-      }} />
+      <>
+        <ExercisePicker onClose={() => setPicker(null)} onInfo={setInfo} onPick={async (id) => {
+          await act((x) => (picker.replace === null ? addExercise(x, id, history) : replaceExercise(x, picker.replace, id, history)));
+          setPicker(null);
+        }} />
+        {sheet}
+      </>
     );
   }
 
@@ -96,6 +102,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
               </div>
               {menu === i && (
                 <div class="row wrap menu">
+                  <button onClick={() => { setMenu(null); setInfo(e.exerciseId); }}>Fiche</button>
                   <button onClick={() => { setMenu(null); setPicker({ replace: i }); }}>Remplacer</button>
                   <button onClick={() => { setMenu(null); void act((x) => removeExercise(x, i)); }}>Retirer</button>
                   <button onClick={() => { setMenu(null); void act((x) => moveExercise(x, i, i - 1)); }}>Monter</button>
@@ -138,6 +145,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
       </div>
 
       <RestTimer />
+      {sheet}
 
       {dialog && (
         <div class="dialog-backdrop">

@@ -3,6 +3,7 @@ import { exerciseById, nextOrder, removeTemplate, templates, upsertTemplate } fr
 import { newId } from '../../domain/session';
 import { DEFAULTS, type Template } from '../../domain/types';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { ExerciseSheet } from '../components/ExerciseSheet';
 import { Stepper } from '../components/Stepper';
 
 export function Templates({ startNew = false }: { startNew?: boolean }) {
@@ -49,6 +50,7 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
   const [t, setT] = useState<Template>(initial);
   const [picking, setPicking] = useState(false);
   const [nameError, setNameError] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const setEx = (i: number, patch: Partial<Template['exercises'][number]>) =>
     setT({ ...t, exercises: t.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
@@ -60,10 +62,14 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
     setT({ ...t, exercises: list });
   };
 
+  const sheet = info && <ExerciseSheet exerciseId={info} onClose={() => setInfo(null)} />;
   if (picking) {
     return (
-      <ExercisePicker onClose={() => setPicking(false)}
-        onPick={(id) => { setT({ ...t, exercises: [...t.exercises, { exerciseId: id, sets: DEFAULTS.sets, restSec: DEFAULTS.restSec }] }); setPicking(false); }} />
+      <>
+        <ExercisePicker onClose={() => setPicking(false)} onInfo={setInfo}
+          onPick={(id) => { setT({ ...t, exercises: [...t.exercises, { exerciseId: id, sets: DEFAULTS.sets, restSec: DEFAULTS.restSec }] }); setPicking(false); }} />
+        {sheet}
+      </>
     );
   }
 
@@ -88,6 +94,7 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
             <div class="row between">
               <span class="title">{exerciseById.value.get(e.exerciseId)?.name ?? '?'}</span>
               <span>
+                <button class="ghost icon" aria-label={`Fiche ${exerciseById.value.get(e.exerciseId)?.name ?? ''}`} onClick={() => setInfo(e.exerciseId)}>ⓘ</button>
                 <button class="ghost icon" aria-label="Monter" onClick={() => moveEx(i, -1)}>↑</button>
                 <button class="ghost icon" aria-label="Descendre" onClick={() => moveEx(i, 1)}>↓</button>
                 <button class="ghost icon" aria-label="Retirer" onClick={() => setT({ ...t, exercises: t.exercises.filter((_, j) => j !== i) })}>✕</button>
@@ -103,6 +110,7 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
         ))}
         <button onClick={() => setPicking(true)}>+ Ajouter un exercice</button>
       </div>
+      {sheet}
     </section>
   );
 }
