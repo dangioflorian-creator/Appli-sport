@@ -8,8 +8,8 @@ export function Home({ onCreate, onOpenSession }: Props) {
   const go = async (id: string | null) => { await start(id); onOpenSession(); };
 
   return (
-    <section>
-      <h1>Démarrer</h1>
+    <section class="section-gap">
+      <h2>Démarrer</h2>
       {running && (
         <button class="banner" onClick={onOpenSession}>
           <span>Séance en cours · {running.name}</span><span>Reprendre ›</span>

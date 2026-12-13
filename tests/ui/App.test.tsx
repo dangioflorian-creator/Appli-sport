@@ -3,11 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { App } from '../../src/ui/App';
 
 describe('App', () => {
-  it('affiche la barre d’onglets', () => {
+  it('affiche les 5 onglets', () => {
     render(<App />);
     const nav = within(screen.getByRole('navigation'));
-    expect(nav.getByText('Démarrer')).toBeTruthy();
-    expect(nav.getByText('Séances')).toBeTruthy();
-    expect(nav.getByText('Réglages')).toBeTruthy();
+    expect(nav.getAllByRole('button').map((b) => b.textContent)).toEqual(['Semaine', 'Séances', 'Progrès', 'Historique', 'Réglages']);
   });
 });

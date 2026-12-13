@@ -120,3 +120,9 @@ select { min-height: 44px; }
 .tag { margin: 4px 0 0; }
 .tag.warn { color: #f5b14c; }
 .tag.good { color: var(--accent); }
+.chip.half { border-color: var(--accent); color: var(--accent); }
+.chip.off { color: var(--muted); }
+span.chip { display: inline-flex; align-items: center; border: 1px solid var(--line); }
+.plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.suggest { border-top: 1px solid var(--line); padding-top: 10px; }
+.tabs .tab { font-size: 12px; padding: 0 2px; }
