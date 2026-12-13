@@ -13,13 +13,17 @@ Critère de succès : à la salle, téléphone en main entre deux séries, noter
 - Suivre une séance en direct : exercices, séries (charge × répétitions), minuteur de repos, sur un seul écran.
 - Créer librement ses propres modèles de séance, quel que soit le découpage (PPL, full body, haut/bas, autre), et les modifier pendant la séance.
 - Montrer les progrès : une courbe par exercice, les records, l'historique et la régularité.
+- Aider à **construire des séances complètes** : fiches d'exercice (exécution, muscles), barre de complétion par séance, détection des exercices redondants ou complémentaires.
+- Un **hub « Semaine »** qui montre si les 7 derniers jours d'entraînement ont fait travailler tout le corps.
 - Fonctionner sans réseau, données stockées uniquement sur l'iPhone.
 
 ## Non-objectifs
 
 - Pas de compte, de connexion, de serveur ni de synchronisation entre appareils.
 - Pas de partage social, pas de nutrition, pas de cardio ni de suivi du poids du corps.
-- Pas de coaching ni de génération automatique de programme.
+- Pas de coaching ni de génération automatique de programme (le hub suggère une séance existante, il n'en crée pas).
+- Pas de planning par jour (choix de l'utilisateur : la semaine est jugée sur ce qui a été fait, pas sur ce qui était prévu).
+- Pas de photos ni de vidéos d'exécution dans cette version (texte uniquement).
 - Pas de version Android ou desktop dédiée (elle s'ouvrira dans un navigateur, mais elle est conçue et testée pour iPhone).
 
 ## Anti-objectifs (échec même si « ça marche »)
@@ -77,6 +81,30 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
   - **Poids du corps** (tractions, dips, pompes…) : répétitions, avec un lest optionnel en kg. Progrès = lest plus lourd, puis plus de répétitions.
   - **Assisté** (machines de traction/dips assistées) : assistance en kg × répétitions. Progrès = **moins** d'assistance, puis plus de répétitions.
 
+### Fiches d'exercice
+- Chaque exercice de la bibliothèque fournie a une fiche consultable à la demande (icône ⓘ), jamais affichée d'office :
+  - **Exécution** : placement, mouvement, respiration, erreurs courantes. Texte court rédigé par le développeur, exact et prudent (pas de conseil médical).
+  - **Muscles** : principaux et secondaires.
+  - **Mouvement** : le schéma de mouvement (par ex. poussée horizontale, poussée inclinée, tirage vertical, flexion de hanche…), qui sert à détecter les redondances.
+- Pour un exercice créé par l'utilisateur : il choisit ses muscles principaux et secondaires et son schéma de mouvement dans des listes, et peut écrire ses propres notes. Sans muscles renseignés, l'exercice ne compte pas dans les barres de complétion (et l'interface le signale discrètement).
+- La liste des muscles est fixe et partagée par toute l'appli. Granularité suffisante pour distinguer les angles utiles (par ex. pectoraux haut/milieu, deltoïdes avant/latéral/arrière, triceps, dos largeur/épaisseur, biceps, avant-bras, abdominaux, lombaires, quadriceps, ischio-jambiers, fessiers, adducteurs, mollets). Liste exacte : choix du développeur.
+
+### Complétion d'une séance (modèle)
+- En créant ou modifiant un modèle, l'utilisateur indique les **muscles ciblés** : soit via un raccourci qui pré-coche (Push, Pull, Jambes, Haut du corps, Bas du corps, Full body), soit en cochant lui-même. Les raccourcis ne sont que des pré-sélections : il peut toujours ajuster.
+- Une **barre de complétion** indique la part des muscles ciblés couverts par les exercices du modèle, et liste ce qui manque.
+- À côté de chaque exercice, une étiquette :
+  - **« redondant avec X »** quand il partage le même schéma de mouvement et les mêmes muscles principaux qu'un exercice déjà présent ;
+  - **« complète »** quand il couvre au moins un muscle ciblé pas encore couvert.
+  Les étiquettes informent, elles n'empêchent rien.
+- Règle de couverture (choix du développeur, à garder simple et explicable) : un muscle est couvert s'il est muscle principal d'au moins un exercice ; un muscle seulement secondaire compte pour une couverture partielle.
+
+### Hub « Semaine » (écran d'accueil)
+- Fenêtre **glissante des 7 derniers jours** (aujourd'hui inclus), indépendante du jour de la semaine.
+- Basé sur les **séances réellement terminées**, pas sur un planning.
+- Affiche : une barre de complétion du corps entier sur la fenêtre, la liste des groupes musculaires travaillés et non travaillés, les séances faites (jour + nom).
+- **Suggestion** : parmi les modèles de l'utilisateur, celui qui couvre le plus de muscles non travaillés, avec un bouton pour le démarrer. Aucune suggestion s'il n'y a pas de modèle, ou si rien ne manque.
+- C'est l'écran d'accueil de l'appli ; une séance en cours y est signalée et reprise en un tap.
+
 ### Progrès
 1. **Courbe par exercice** : pour chaque séance, la meilleure série au fil du temps, selon le type d'exercice : charge la plus lourde (Charge), lest le plus lourd ou à défaut répétitions max (Poids du corps), assistance la plus faible (Assisté, axe présenté de façon à ce que « monter » = progresser).
 2. **Records** : la meilleure série de tous les temps selon la règle du type d'exercice (voir Bibliothèque), à égalité départagée par le plus de répétitions. Affiché sur la fiche de l'exercice avec sa date.
@@ -96,7 +124,7 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 
 - Le framework et les bibliothèques (léger, rapide à charger, compatible avec un fonctionnement hors ligne).
 - Le style visuel exact. Ligne directrice validée : **épuré**, sombre, sobre, très lisible, gros boutons ; peu d'éléments par écran, pas de décoration superflue.
-- La navigation entre écrans (par ex. onglets en bas : Séance / Historique / Progrès / Modèles).
+- La navigation entre écrans (par ex. onglets en bas : Semaine / Séances (modèles) / Progrès / Historique, avec la séance en cours accessible depuis partout).
 - Le contenu précis de la bibliothèque d'exercices fournie.
 - L'écran reste allumé pendant une séance (Wake Lock) quand iOS le permet, sinon rien.
 - Les valeurs par défaut (séries, temps de repos, pas d'incrément).
