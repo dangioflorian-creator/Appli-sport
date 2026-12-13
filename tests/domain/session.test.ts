@@ -134,3 +134,14 @@ describe('toTemplate', () => {
     expect(t.exercises).toEqual([{ exerciseId: 'squat', sets: 3, restSec: 120 }]);
   });
 });
+
+import { unvalidateSet } from '../../src/domain/session';
+describe('unvalidateSet', () => {
+  it('remet une série validée à faire, sans la supprimer', () => {
+    let s = startSession(tpl, 0, [past]);
+    s = validateSet(s, 0, 0, 5);
+    const u = unvalidateSet(deepFreeze(s), 0, 0);
+    expect(u.exercises[0].sets).toHaveLength(3);
+    expect(u.exercises[0].sets[0]).toEqual({ weightKg: 60, reps: 8, done: false });
+  });
+});

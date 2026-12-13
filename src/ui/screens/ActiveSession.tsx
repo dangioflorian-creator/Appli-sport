@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { act, active, discard, exerciseById, finish, finished, now, recordFlags, templates } from '../state';
 import {
-  addExercise, addSet, lastSets, moveExercise, removeExercise, removeSet, replaceExercise, updateSet, validateSet,
+  addExercise, addSet, lastSets, moveExercise, removeExercise, removeSet, replaceExercise, unvalidateSet, updateSet, validateSet,
 } from '../../domain/session';
 import { bestSet } from '../../domain/records';
 import { formatKg } from '../../domain/numbers';
@@ -111,7 +111,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
                     <Stepper label={`Répétitions série ${j + 1}`} step={1} value={set.reps}
                       onChange={(v) => act((x) => updateSet(x, i, j, { reps: v }))} />
                     {set.done ? (
-                      <button class="ghost icon" aria-label={`Retirer série ${j + 1}`} onClick={() => act((x) => removeSet(x, i, j))}>✓</button>
+                      <button class="ghost icon" aria-label={`Annuler la validation série ${j + 1}`} onClick={() => act((x) => unvalidateSet(x, i, j))}>✓</button>
                     ) : (
                       <button class="validate" disabled={!set.reps}
                         onClick={() => { unlockAudio(); const t = Date.now(); now.value = t; void act((x) => validateSet(x, i, j, t)); }}>
@@ -121,7 +121,15 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
                   </div>
                 ))}
               </div>
-              <button class="ghost" onClick={() => act((x) => addSet(x, i))}>+ Série</button>
+              <div class="row">
+                <button class="ghost" onClick={() => act((x) => addSet(x, i))}>+ Série</button>
+                {e.sets.length > 0 && (
+                  <button class="ghost" onClick={() => {
+                    const lastDone = e.sets[e.sets.length - 1].done;
+                    if (!lastDone || confirm('Retirer la dernière série (déjà validée) ?')) void act((x) => removeSet(x, i, e.sets.length - 1));
+                  }}>− Série</button>
+                )}
+              </div>
             </div>
           );
         })}

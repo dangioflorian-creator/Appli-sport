@@ -116,3 +116,9 @@ export function toTemplate(s: Session, name: string, order: number, now: number)
     exercises: s.exercises.map((e) => ({ exerciseId: e.exerciseId, sets: e.sets.length || DEFAULTS.sets, restSec: e.restSec })),
   };
 }
+
+export function unvalidateSet(s: Session, exIndex: number, setIndex: number): Session {
+  return mapExercise(s, exIndex, (e) => ({
+    ...e, sets: e.sets.map((x, j) => (j === setIndex ? { weightKg: x.weightKg, reps: x.reps, done: false } : x)),
+  }));
+}

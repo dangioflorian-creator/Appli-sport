@@ -3,6 +3,7 @@ import { exerciseById, nextOrder, removeTemplate, templates, upsertTemplate } fr
 import { newId } from '../../domain/session';
 import { DEFAULTS, type Template } from '../../domain/types';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { Stepper } from '../components/Stepper';
 
 export function Templates({ startNew = false }: { startNew?: boolean }) {
   const [editing, setEditing] = useState<Template | null>(startNew ? blank() : null);
@@ -82,13 +83,11 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
                 <button class="ghost icon" aria-label="Retirer" onClick={() => setT({ ...t, exercises: t.exercises.filter((_, j) => j !== i) })}>✕</button>
               </span>
             </div>
-            <div class="row small muted">
-              <label class="row">Séries
-                <input class="mini" type="number" inputMode="numeric" min={1} value={e.sets}
-                  onInput={(ev) => setEx(i, { sets: Math.max(1, Number(ev.currentTarget.value) || 1) })} /></label>
-              <label class="row">Repos (s)
-                <input class="mini" type="number" inputMode="numeric" min={0} step={15} value={e.restSec}
-                  onInput={(ev) => setEx(i, { restSec: Math.max(0, Number(ev.currentTarget.value) || 0) })} /></label>
+            <div class="tpl-fields small muted">
+              <span>Séries</span>
+              <Stepper label="Séries" step={1} value={e.sets} onChange={(v) => { if (v !== null) setEx(i, { sets: Math.max(1, v) }); }} />
+              <span>Repos (s)</span>
+              <Stepper label="Repos (s)" step={DEFAULTS.restStep} value={e.restSec} onChange={(v) => { if (v !== null) setEx(i, { restSec: v }); }} />
             </div>
           </div>
         ))}

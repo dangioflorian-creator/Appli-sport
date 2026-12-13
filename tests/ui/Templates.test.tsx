@@ -33,4 +33,22 @@ describe('Templates', () => {
     fireEvent.click(screen.getByLabelText('Supprimer Push (copie)'));
     await waitFor(() => expect(st.templates.value).toHaveLength(1));
   });
+  it('vider puis retaper le nombre de séries donne la bonne valeur', async () => {
+    await st.upsertTemplate({ id: 't1', name: 'Push', order: 0, createdAt: 0, targets: [],
+      exercises: [{ exerciseId: 'squat', sets: 3, restSec: 120 }] });
+    render(<Templates />);
+    fireEvent.click(screen.getByText('Push'));
+    const sets = screen.getByLabelText('Séries') as HTMLInputElement;
+    fireEvent.focus(sets);
+    fireEvent.input(sets, { target: { value: '' } });
+    expect(sets.value).toBe('');
+    fireEvent.input(sets, { target: { value: '4' } });
+    const rest = screen.getByLabelText('Repos (s)') as HTMLInputElement;
+    fireEvent.focus(rest);
+    fireEvent.input(rest, { target: { value: '' } });
+    expect(rest.value).toBe('');
+    fireEvent.blur(rest);
+    fireEvent.click(screen.getByText('Enregistrer'));
+    await waitFor(() => expect(st.templates.value[0].exercises[0]).toEqual({ exerciseId: 'squat', sets: 4, restSec: 120 }));
+  });
 });

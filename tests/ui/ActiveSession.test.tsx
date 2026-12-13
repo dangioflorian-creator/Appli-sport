@@ -55,4 +55,19 @@ describe('ActiveSession', () => {
     fireEvent.click(screen.getByText('Abandonner'));
     await waitFor(() => expect(st.active.value).toBeNull());
   });
+  it('toucher ✓ dé-valide la série au lieu de la supprimer', async () => {
+    await withHistory();
+    render(<ActiveSession onMinimize={() => {}} />);
+    fireEvent.click(screen.getAllByText('Valider')[0]);
+    await waitFor(() => expect(st.active.value!.exercises[0].sets[0].done).toBe(true));
+    fireEvent.click(screen.getByLabelText('Annuler la validation série 1'));
+    await waitFor(() => expect(st.active.value!.exercises[0].sets[0].done).toBe(false));
+    expect(st.active.value!.exercises[0].sets).toHaveLength(3);
+  });
+  it('« − Série » retire la dernière série, même non validée', async () => {
+    await withHistory();
+    render(<ActiveSession onMinimize={() => {}} />);
+    fireEvent.click(screen.getByText('− Série'));
+    await waitFor(() => expect(st.active.value!.exercises[0].sets).toHaveLength(2));
+  });
 });
