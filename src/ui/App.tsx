@@ -3,6 +3,8 @@ import { Home } from './screens/Home';
 import { Templates } from './screens/Templates';
 import { ActiveSession } from './screens/ActiveSession';
 import { active } from './state';
+import { Settings } from './screens/Settings';
+import { BackupReminder } from './components/BackupReminder';
 
 type Tab = 'home' | 'templates' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -21,10 +23,12 @@ export function App() {
   return (
     <div class="app">
       <main class="screen">
+        {tab === 'home' && <BackupReminder onOpen={() => setTab('settings')} />}
         {tab === 'home' && (
           <Home onCreate={() => { setCreateKey((k) => k + 1); setTab('templates'); }} onOpenSession={() => setSessionOpen(true)} />
         )}
         {tab === 'templates' && <Templates key={createKey} startNew={createKey > 0} />}
+        {tab === 'settings' && <Settings />}
       </main>
       <nav class="tabs">
         {TABS.map((t) => (
