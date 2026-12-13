@@ -10,6 +10,7 @@ import { Stepper } from '../components/Stepper';
 import { RestTimer, fmt } from '../components/RestTimer';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { unlockAudio } from '../audio';
+import { setLabel } from './Progress';
 
 type Dialog = null | 'empty' | 'update' | 'save';
 
@@ -89,7 +90,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
               <div class="row between">
                 <div>
                   <div class="title">{ex?.name ?? '?'}</div>
-                  {best && <div class="muted small">dernière : {lastLabel(ex, best)}</div>}
+                  {best && <div class="muted small">dernière : {setLabel(ex, best)}</div>}
                 </div>
                 <button class="ghost icon" aria-label={`Options ${ex?.name ?? ''}`} onClick={() => setMenu(menu === i ? null : i)}>⋯</button>
               </div>
@@ -164,11 +165,4 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
       )}
     </div>
   );
-}
-
-function lastLabel(ex: Exercise | undefined, set: { weightKg: number | null; reps: number | null }): string {
-  const w = set.weightKg ? formatKg(set.weightKg) : null;
-  if (ex?.kind === 'bodyweight') return w ? `+${w} kg × ${set.reps}` : `${set.reps} reps`;
-  if (ex?.kind === 'assisted') return `assistance ${w ?? 0} kg × ${set.reps}`;
-  return `${w ?? 0} kg × ${set.reps}`;
 }
