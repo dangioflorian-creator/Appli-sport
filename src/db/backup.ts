@@ -12,7 +12,6 @@ const KINDS = ['load', 'bodyweight', 'assisted'];
 
 export async function exportAll(now: number): Promise<BackupFile> {
   const [exercises, templates, sessions] = await Promise.all([db.exercises.toArray(), db.templates.toArray(), db.sessions.toArray()]);
-  await setMeta('lastBackupAt', now);
   return { app: 'muscu', version: 1, exportedAt: now, exercises, templates, sessions };
 }
 
@@ -49,19 +48,28 @@ export function validateBackup(x: unknown): x is BackupFile {
     && Array.isArray(x.sessions) && x.sessions.every(validSession);
 }
 
-/** Remplace toutes les données. Renvoie l'export des données remplacées. */
-export async function importAll(raw: string, now: number): Promise<BackupFile> {
+/** À appeler seulement quand la sauvegarde a vraiment quitté le téléphone. */
+export async function markBackedUp(now: number): Promise<void> {
+  await setMeta('lastBackupAt', now);
+}
+
+/** Lit et valide un fichier de sauvegarde, sans rien écrire. */
+export function parseBackup(raw: string): BackupFile {
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { throw new Error(INVALID); }
   if (!validateBackup(parsed)) throw new Error(INVALID);
-  const previous = await exportAll(now);
+  return parsed;
+}
+
+/** Remplace toutes les données. La copie de l'existant doit être faite AVANT par l'appelant. */
+export async function importAll(raw: string, _now: number): Promise<void> {
+  const parsed = parseBackup(raw);
   await db.transaction('rw', db.exercises, db.templates, db.sessions, async () => {
     await Promise.all([db.exercises.clear(), db.templates.clear(), db.sessions.clear()]);
     await db.exercises.bulkPut(parsed.exercises);
     await db.templates.bulkPut(parsed.templates);
     await db.sessions.bulkPut(parsed.sessions);
   });
-  return previous;
 }
 
 export async function backupReminderDue(now: number): Promise<boolean> {

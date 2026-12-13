@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { db, initDb } from '../../src/db/db';
-import { exportAll, importAll, validateBackup, backupReminderDue, backupFileName } from '../../src/db/backup';
+import { exportAll, importAll, validateBackup, backupReminderDue, backupFileName, markBackedUp, parseBackup } from '../../src/db/backup';
 import { createCustomExercise, listExercises, listFinishedSessions, listTemplates, saveSession, saveTemplate, setMeta } from '../../src/db/repo';
 import { startSession } from '../../src/domain/session';
 
@@ -22,8 +22,7 @@ describe('sauvegarde', () => {
     expect(b.app).toBe('muscu');
     expect(b.version).toBe(1);
     await db.delete(); await db.open();
-    const previous = await importAll(JSON.stringify(b), 200);
-    expect(previous.sessions).toEqual([]);
+    await importAll(JSON.stringify(b), 200);
     expect((await listExercises()).some((e) => e.name === 'Perso')).toBe(true);
     expect((await listTemplates()).map((t) => t.id)).toEqual(['t1']);
     expect((await listFinishedSessions()).map((s) => s.id)).toEqual(['s1']);
@@ -48,6 +47,13 @@ describe('sauvegarde', () => {
     await expect(importAll(raw.slice(0, raw.length / 2), 5)).rejects.toThrow(/sauvegarde/i);
   });
 
+  it('parseBackup valide sans rien écrire', async () => {
+    await seed();
+    const b = parseBackup(JSON.stringify(await exportAll(1)));
+    expect(b.templates).toHaveLength(1);
+    expect(() => parseBackup('{}')).toThrow(/sauvegarde/i);
+  });
+
   it('validateBackup', () => {
     expect(validateBackup(null)).toBe(false);
     expect(validateBackup({ app: 'muscu', version: 1, exportedAt: 1, exercises: [], templates: [], sessions: [] })).toBe(true);
@@ -62,14 +68,19 @@ describe('sauvegarde', () => {
     expect(await backupReminderDue(now)).toBe(false);
     await saveSession({ ...startSession(null, 1, []), endedAt: 2 });
     expect(await backupReminderDue(now)).toBe(true);
-    await setMeta('lastBackupAt', now - 29 * DAY);
+    await markBackedUp(now - 29 * DAY);
     expect(await backupReminderDue(now)).toBe(false);
     await setMeta('lastBackupAt', now - 31 * DAY);
     expect(await backupReminderDue(now)).toBe(true);
   });
 
-  it('exportAll enregistre la date', async () => {
+  it('exportAll ne marque pas la sauvegarde comme faite (elle n’a pas encore quitté le téléphone)', async () => {
     await exportAll(42);
-    expect((await db.meta.get('lastBackupAt'))?.value).toBe(42);
+    expect(await db.meta.get('lastBackupAt')).toBeUndefined();
+  });
+  it('importAll n’écrit pas la date de sauvegarde', async () => {
+    await seed();
+    await importAll(JSON.stringify(await exportAll(1)), 5);
+    expect(await db.meta.get('lastBackupAt')).toBeUndefined();
   });
 });
