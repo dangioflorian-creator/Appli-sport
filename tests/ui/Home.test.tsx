@@ -25,3 +25,11 @@ describe('Home', () => {
     await waitFor(() => expect(st.active.value?.name).toBe('Push'));
   });
 });
+
+describe('Créer une séance pendant une séance en cours', () => {
+  it('le bouton reste actif', async () => {
+    await st.start(null);
+    render(<Home onCreate={() => {}} onOpenSession={() => {}} />);
+    expect((screen.getByText('Créer une séance') as HTMLButtonElement).disabled).toBe(false);
+  });
+});

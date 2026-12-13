@@ -65,3 +65,13 @@ export async function getMeta<T>(key: string): Promise<T | undefined> {
 export async function setMeta(key: string, value: unknown): Promise<void> {
   await db.meta.put({ key, value });
 }
+
+export type ExercisePatch = Partial<Pick<Exercise, 'name' | 'kind' | 'dumbbell' | 'primary' | 'secondary' | 'pattern' | 'notes'>>;
+
+/** Modifie un exercice perso. Les exercices de la bibliothèque ne sont jamais modifiés. */
+export async function updateExercise(id: string, patch: ExercisePatch): Promise<void> {
+  const e = await db.exercises.get(id);
+  if (!e) throw new Error(`Exercice inconnu : ${id}`);
+  if (!e.custom) throw new Error('Seuls les exercices perso sont modifiables');
+  await db.exercises.put({ ...e, ...patch, id, custom: true });
+}

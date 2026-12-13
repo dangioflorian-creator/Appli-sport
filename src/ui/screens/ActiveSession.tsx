@@ -9,7 +9,9 @@ import { DEFAULTS, type Exercise, type Session } from '../../domain/types';
 import { Stepper } from '../components/Stepper';
 import { RestTimer, fmt } from '../components/RestTimer';
 import { ExercisePicker } from '../components/ExercisePicker';
+import { ExerciseSheet } from '../components/ExerciseSheet';
 import { unlockAudio } from '../audio';
+import { setLabel } from './Progress';
 
 type Dialog = null | 'empty' | 'update' | 'save';
 
@@ -45,6 +47,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
   const [picker, setPicker] = useState<null | { replace: number | null }>(null);
   const [menu, setMenu] = useState<number | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [tplName, setTplName] = useState('');
   useWakeLock();
   if (!s) return null;
@@ -52,12 +55,16 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
   const flags = recordFlags(s);
   const history = finished.value;
 
+  const sheet = info && <ExerciseSheet exerciseId={info} onClose={() => setInfo(null)} />;
   if (picker) {
     return (
-      <ExercisePicker onClose={() => setPicker(null)} onPick={async (id) => {
-        await act((x) => (picker.replace === null ? addExercise(x, id, history) : replaceExercise(x, picker.replace, id, history)));
-        setPicker(null);
-      }} />
+      <>
+        <ExercisePicker onClose={() => setPicker(null)} onInfo={setInfo} onPick={async (id) => {
+          await act((x) => (picker.replace === null ? addExercise(x, id, history) : replaceExercise(x, picker.replace, id, history)));
+          setPicker(null);
+        }} />
+        {sheet}
+      </>
     );
   }
 
@@ -89,12 +96,13 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
               <div class="row between">
                 <div>
                   <div class="title">{ex?.name ?? '?'}</div>
-                  {best && <div class="muted small">dernière : {lastLabel(ex, best)}</div>}
+                  {best && <div class="muted small">dernière : {setLabel(ex, best)}</div>}
                 </div>
                 <button class="ghost icon" aria-label={`Options ${ex?.name ?? ''}`} onClick={() => setMenu(menu === i ? null : i)}>⋯</button>
               </div>
               {menu === i && (
                 <div class="row wrap menu">
+                  <button onClick={() => { setMenu(null); setInfo(e.exerciseId); }}>Fiche</button>
                   <button onClick={() => { setMenu(null); setPicker({ replace: i }); }}>Remplacer</button>
                   <button onClick={() => { setMenu(null); void act((x) => removeExercise(x, i)); }}>Retirer</button>
                   <button onClick={() => { setMenu(null); void act((x) => moveExercise(x, i, i - 1)); }}>Monter</button>
@@ -137,6 +145,7 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
       </div>
 
       <RestTimer />
+      {sheet}
 
       {dialog && (
         <div class="dialog-backdrop">
@@ -164,11 +173,4 @@ export function ActiveSession({ onMinimize }: { onMinimize: () => void }) {
       )}
     </div>
   );
-}
-
-function lastLabel(ex: Exercise | undefined, set: { weightKg: number | null; reps: number | null }): string {
-  const w = set.weightKg ? formatKg(set.weightKg) : null;
-  if (ex?.kind === 'bodyweight') return w ? `+${w} kg × ${set.reps}` : `${set.reps} reps`;
-  if (ex?.kind === 'assisted') return `assistance ${w ?? 0} kg × ${set.reps}`;
-  return `${w ?? 0} kg × ${set.reps}`;
 }

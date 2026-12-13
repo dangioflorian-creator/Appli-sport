@@ -135,3 +135,12 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 - Import : **remplace** les données actuelles, après confirmation, et un export automatique des données actuelles est fait juste avant.
 - Haltères : la charge saisie est celle **d'un haltère**, et le champ l'indique clairement.
 - Mise en ligne : il faudra un compte GitHub (ou un autre hébergeur) au moment du déploiement.
+
+## Ajouts du 13/12 (après la mise en ligne de la phase 1)
+
+Demandés par l'utilisateur : « fais toutes les phases », « mets énormément d'exercices possibles, et découpe-les en catégories quand on choisit, pour que ce soit plus rapide ».
+
+- **Bibliothèque étendue** : au moins 150 exercices de salle (barre, haltères, machines, poulies, poids du corps, machines assistées), chacun avec sa fiche (exécution, erreurs courantes, muscles). Les mises à jour de la bibliothèque s'appliquent aux données existantes sans toucher aux exercices perso ni aux exercices archivés.
+- **Choix par catégorie** : dans le sélecteur d'exercice, une rangée de catégories (Récents, Pectoraux, Épaules, Bras, Dos, Abdos / lombaires, Avant des jambes, Arrière des jambes / fessiers, Mollets, Mes exercices). Sans recherche, la liste est découpée en sections par catégorie. La catégorie d'un exercice est le groupe de son premier muscle principal.
+- **Correctif « Créer une séance »** : retour utilisateur « créer une séance ne fonctionne pas ». Cause la plus probable : le champ du nom ne ressemble pas à un champ et « Enregistrer » est désactivé sans explication tant que le nom est vide. Le nom devient un champ visible, focalisé à la création, et « Enregistrer » sans nom affiche « Donne un nom à ta séance ».
+- **Navigation** : 5 onglets : Semaine (accueil : hub + démarrer), Séances, Progrès, Historique, Réglages.
