@@ -11,7 +11,7 @@ Critère de succès : à la salle, téléphone en main entre deux séries, noter
 ## Objectifs
 
 - Suivre une séance en direct : exercices, séries (charge × répétitions), minuteur de repos, sur un seul écran.
-- Partir d'un modèle de séance (Push, Pull, Legs) et le modifier librement pendant la séance.
+- Créer librement ses propres modèles de séance, quel que soit le découpage (PPL, full body, haut/bas, autre), et les modifier pendant la séance.
 - Montrer les progrès : une courbe par exercice, les records, l'historique et la régularité.
 - Fonctionner sans réseau, données stockées uniquement sur l'iPhone.
 
@@ -51,8 +51,10 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 ## Ce qui a été décidé
 
 ### Modèles de séance
-- Trois modèles fournis au premier lancement : **Push, Pull, Legs**, avec une liste d'exercices courants pour chacun (contenu exact : choix du développeur, modifiable).
-- L'utilisateur peut créer, renommer, supprimer et réordonner des modèles et leurs exercices.
+- **Aucun modèle imposé** : l'utilisateur crée les séances qu'il veut, avec le nom et les exercices qu'il veut, sans structure PPL ou autre prédéfinie (demande explicite de l'utilisateur).
+- Au premier lancement, l'écran est vide avec un appel clair : « Créer une séance » (ou démarrer une séance vide directement).
+- L'utilisateur peut créer, renommer, dupliquer, supprimer et réordonner des modèles et leurs exercices.
+- Une séance démarrée vide peut être enregistrée comme nouveau modèle à la fin.
 - Chaque exercice d'un modèle a un nombre de séries par défaut (par ex. 3) et un temps de repos par défaut (par ex. 2:00).
 
 ### Séance en cours (écran principal)
@@ -93,8 +95,8 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 ## Laissé au développeur
 
 - Le framework et les bibliothèques (léger, rapide à charger, compatible avec un fonctionnement hors ligne).
-- Le style visuel exact. Ligne directrice : sombre, sobre, très lisible, gros boutons.
+- Le style visuel exact. Ligne directrice validée : **épuré**, sombre, sobre, très lisible, gros boutons ; peu d'éléments par écran, pas de décoration superflue.
 - La navigation entre écrans (par ex. onglets en bas : Séance / Historique / Progrès / Modèles).
-- Le contenu précis des modèles PPL et de la bibliothèque d'exercices.
+- Le contenu précis de la bibliothèque d'exercices fournie.
 - L'écran reste allumé pendant une séance (Wake Lock) quand iOS le permet, sinon rien.
 - Les valeurs par défaut (séries, temps de repos, pas d'incrément).
