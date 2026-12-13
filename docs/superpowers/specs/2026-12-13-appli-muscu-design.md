@@ -61,7 +61,8 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 - Les modifications faites pendant une séance **ne changent pas le modèle** (sauf action explicite « Mettre à jour le modèle » à la fin, décision du développeur sur l'ergonomie exacte).
 - Pour chaque exercice : la performance de la **dernière fois** est affichée (« dernière : 60 kg × 8 »), et les champs de chaque série sont **pré-remplis** avec les valeurs de la série correspondante de la dernière séance où cet exercice a été fait. Sans historique, les champs sont vides.
 - Valider une série = un tap. Les valeurs restent modifiables avant et après validation (stepper ±2,5 kg pour la charge, ±1 pour les répétitions, saisie directe aussi possible).
-- Valider une série **démarre automatiquement le minuteur de repos** de l'exercice. Le minuteur est visible en permanence sur l'écran de séance, on peut le passer ou ajouter ±15 s. Un son est joué à la fin si l'appli est au premier plan.
+- Valider une série **démarre automatiquement le minuteur de repos** de l'exercice. Le minuteur est visible en permanence sur l'écran de séance, on peut le passer ou ajouter ±15 s.
+- Fin du repos : un **flash plein écran bien visible** (signal principal, validé par l'utilisateur), plus une tentative de son, qui peut être muet en mode silencieux. Pas de vibration (non disponible sur iOS pour une appli web). Aucune alerte n'est promise écran verrouillé.
 - Quand une série bat le record de l'exercice, elle est marquée 🏆 immédiatement.
 - Une séance en cours survit à la fermeture de l'appli ou au verrouillage du téléphone : elle est sauvegardée à chaque action et reprise à la réouverture. Le minuteur est calculé à partir d'heures absolues, pas d'un compteur.
 - « Terminer » enregistre la séance (durée, exercices, séries validées). Les séries non validées ne sont pas enregistrées.
@@ -69,10 +70,14 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 ### Bibliothèque d'exercices
 - Une liste d'exercices de musculation courants est fournie, et l'utilisateur peut créer ses propres exercices.
 - L'ajout d'exercice pendant une séance se fait par une recherche rapide dans cette liste.
+- Chaque exercice a un **type**, qui définit ce qu'on saisit et ce qu'est un progrès (validé par l'utilisateur) :
+  - **Charge** (par défaut) : charge × répétitions. Progrès = charge plus lourde.
+  - **Poids du corps** (tractions, dips, pompes…) : répétitions, avec un lest optionnel en kg. Progrès = lest plus lourd, puis plus de répétitions.
+  - **Assisté** (machines de traction/dips assistées) : assistance en kg × répétitions. Progrès = **moins** d'assistance, puis plus de répétitions.
 
 ### Progrès
-1. **Courbe par exercice** : pour chaque séance, la charge de la meilleure série, au fil du temps.
-2. **Records** : le record d'un exercice est la charge la plus lourde soulevée, et à charge égale, le plus de répétitions. Il est affiché sur la fiche de l'exercice avec sa date.
+1. **Courbe par exercice** : pour chaque séance, la meilleure série au fil du temps, selon le type d'exercice : charge la plus lourde (Charge), lest le plus lourd ou à défaut répétitions max (Poids du corps), assistance la plus faible (Assisté, axe présenté de façon à ce que « monter » = progresser).
+2. **Records** : la meilleure série de tous les temps selon la règle du type d'exercice (voir Bibliothèque), à égalité départagée par le plus de répétitions. Affiché sur la fiche de l'exercice avec sa date.
 3. **Historique** : la liste des séances passées (date, nom, durée), chacune consultable en détail, modifiable et supprimable.
 4. **Régularité** : le nombre de séances par semaine sur les derniers mois.
 
@@ -83,6 +88,7 @@ L'utilisateur a choisi **A**. Il accepte que le minuteur de repos ne prévienne 
 
 ### Mise en ligne
 - Site statique en HTTPS, gratuit (GitHub Pages proposé). L'hébergement exact sera choisi avec l'utilisateur au moment du déploiement.
+- Les données sont liées à l'adresse du site : l'adresse choisie doit être **définitive avant la première vraie séance**. Un changement ultérieur passe par export puis import. Le build reste indépendant de l'hébergeur (chemins relatifs).
 
 ## Laissé au développeur
 
