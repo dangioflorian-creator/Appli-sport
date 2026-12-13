@@ -83,3 +83,6 @@ button.validate { background: var(--text); color: var(--bg); border: none; font-
 button.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
 .reminder { width: 100%; background: none; border: 1px dashed var(--line); color: var(--muted); font-size: 14px; margin-bottom: 8px; }
 .tpl-fields { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin: 16px 0 6px; }
+.field input { font-size: 18px; font-weight: 600; }
+.error { color: var(--danger); margin: 0 0 10px; }

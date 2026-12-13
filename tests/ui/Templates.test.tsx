@@ -14,7 +14,7 @@ describe('Templates', () => {
   it('crée un modèle avec un exercice', async () => {
     render(<Templates />);
     fireEvent.click(screen.getByText('Nouvelle séance'));
-    fireEvent.input(screen.getByPlaceholderText('Nom de la séance'), { target: { value: 'Push' } });
+    fireEvent.input(screen.getByLabelText('Nom de la séance'), { target: { value: 'Push' } });
     fireEvent.click(screen.getByText('+ Ajouter un exercice'));
     fireEvent.input(screen.getByPlaceholderText('Rechercher un exercice'), { target: { value: 'developpe couche' } });
     fireEvent.click(screen.getByText('Développé couché'));
@@ -50,5 +50,17 @@ describe('Templates', () => {
     fireEvent.blur(rest);
     fireEvent.click(screen.getByText('Enregistrer'));
     await waitFor(() => expect(st.templates.value[0].exercises[0]).toEqual({ exerciseId: 'squat', sets: 4, restSec: 120 }));
+  });
+  it('Enregistrer sans nom affiche un message', async () => {
+    render(<Templates />);
+    fireEvent.click(screen.getByText('Nouvelle séance'));
+    fireEvent.click(screen.getByText('Enregistrer'));
+    expect(screen.getByText('Donne un nom à ta séance')).toBeTruthy();
+    expect(st.templates.value).toHaveLength(0);
+  });
+  it('le champ du nom a une étiquette visible', () => {
+    render(<Templates />);
+    fireEvent.click(screen.getByText('Nouvelle séance'));
+    expect(screen.getByLabelText('Nom de la séance').tagName).toBe('INPUT');
   });
 });

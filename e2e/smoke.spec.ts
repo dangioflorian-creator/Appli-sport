@@ -6,7 +6,7 @@ test('parcours complet sur iPhone', async ({ page, context }) => {
 
   // Créer le modèle « Haut A »
   await page.getByText('Créer une séance').click();
-  await page.getByPlaceholder('Nom de la séance').fill('Haut A');
+  await page.getByLabel('Nom de la séance').fill('Haut A');
   for (const [q, name] of [['developpe couche', 'Développé couché'], ['tractions assist', 'Tractions assistées (machine)']]) {
     await page.getByText('+ Ajouter un exercice').click();
     await page.getByPlaceholder('Rechercher un exercice').fill(q);

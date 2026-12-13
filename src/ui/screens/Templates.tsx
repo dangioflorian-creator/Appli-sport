@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { exerciseById, nextOrder, removeTemplate, templates, upsertTemplate } from '../state';
 import { newId } from '../../domain/session';
 import { DEFAULTS, type Template } from '../../domain/types';
@@ -48,6 +48,8 @@ function blank(): Template {
 function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) {
   const [t, setT] = useState<Template>(initial);
   const [picking, setPicking] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
   const setEx = (i: number, patch: Partial<Template['exercises'][number]>) =>
     setT({ ...t, exercises: t.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
   const moveEx = (i: number, d: number) => {
@@ -69,9 +71,17 @@ function Editor({ initial, onDone }: { initial: Template; onDone: () => void }) 
     <section>
       <div class="row between">
         <button class="ghost" onClick={onDone}>Annuler</button>
-        <button class="primary" disabled={!t.name.trim()} onClick={async () => { await upsertTemplate({ ...t, name: t.name.trim() }); onDone(); }}>Enregistrer</button>
+        <button class="primary" onClick={async () => {
+          if (!t.name.trim()) { setNameError(true); nameRef.current?.focus(); return; }
+          await upsertTemplate({ ...t, name: t.name.trim() }); onDone();
+        }}>Enregistrer</button>
       </div>
-      <input class="title-input" placeholder="Nom de la séance" value={t.name} onInput={(e) => setT({ ...t, name: e.currentTarget.value })} />
+      <label class="field">
+        <span class="small muted">Nom de la séance</span>
+        <input ref={nameRef} autoFocus={!initial.name} placeholder="Ex. Push, Haut A, Full body…" value={t.name}
+          onInput={(e) => { setT({ ...t, name: e.currentTarget.value }); setNameError(false); }} />
+      </label>
+      {nameError && <p class="error small">Donne un nom à ta séance</p>}
       <div class="stack">
         {t.exercises.map((e, i) => (
           <div key={i} class="card">
