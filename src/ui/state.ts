@@ -120,3 +120,28 @@ export function recordFlags(s: Session): boolean[][] {
     });
   });
 }
+
+export async function saveFinished(s: Session): Promise<void> {
+  const cleaned: Session = { ...s, exercises: s.exercises.filter((e) => e.sets.length > 0) };
+  await repo.saveSession(cleaned);
+  finished.value = finished.value.map((f) => (f.id === s.id ? cleaned : f));
+}
+
+export async function deleteFinished(id: string): Promise<void> {
+  await repo.deleteSession(id);
+  finished.value = finished.value.filter((f) => f.id !== id);
+}
+
+/** Records « de l'époque » : la série bat tout ce qui a été fait avant cette séance. */
+export function historicRecordFlags(s: Session): boolean[][] {
+  const before = finished.value.filter((f) => f.startedAt < s.startedAt);
+  return s.exercises.map((e) => {
+    const kind = exerciseById.value.get(e.exerciseId)?.kind ?? 'load';
+    const history: SetLike[] = before.flatMap((f) => f.exercises.filter((x) => x.exerciseId === e.exerciseId).flatMap((x) => x.sets));
+    return e.sets.map((set) => {
+      const flag = set.done && isRecord(kind, set, history);
+      history.push(set);
+      return flag;
+    });
+  });
+}

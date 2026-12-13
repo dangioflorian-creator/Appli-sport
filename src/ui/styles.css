@@ -90,3 +90,6 @@ button.danger { background: var(--danger); border-color: var(--danger); color: #
 .chips.scroll::-webkit-scrollbar { display: none; }
 .chips.scroll .chip { flex: none; }
 .section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 18px 4px 4px; }
+.set-line { display: grid; grid-template-columns: 28px 1fr; align-items: center; min-height: 32px; font-variant-numeric: tabular-nums; }
+.set.edit { grid-template-columns: 28px 1fr 1fr 44px; }
+.danger-text { color: var(--danger); margin-top: 20px; width: 100%; }

@@ -70,3 +70,35 @@ describe('state', () => {
     expect(st.recordFlags(st.active.value!)[0]).toEqual([true, false, false]);
   });
 });
+
+import { personalRecord } from '../../src/domain/progress';
+import { lastSets } from '../../src/domain/session';
+describe('historique (state)', () => {
+  async function doSession(w: number, r: number) {
+    await st.start(null);
+    await st.act((s) => addExercise(s, 'developpe-couche', st.finished.value));
+    await st.act((s) => validateSet(updateSet(s, 0, 0, { weightKg: w, reps: r }), 0, 0, Date.now()));
+    await st.finish();
+  }
+  it('supprimer une séance met à jour les records', async () => {
+    await doSession(60, 8);
+    await new Promise((r) => setTimeout(r, 5));
+    await doSession(70, 5);
+    const newest = st.finished.value[0];
+    await st.deleteFinished(newest.id);
+    expect(personalRecord('developpe-couche', 'load', st.finished.value)?.set).toMatchObject({ weightKg: 60, reps: 8 });
+    expect(lastSets('developpe-couche', st.finished.value)?.[0]).toMatchObject({ weightKg: 60, reps: 8 });
+    st.finished.value = [];
+    await st.boot();
+    expect(st.finished.value).toHaveLength(1);
+  });
+  it('saveFinished remplace la séance et retire les exercices vides', async () => {
+    await doSession(60, 8);
+    const s = st.finished.value[0];
+    await st.saveFinished({ ...s, exercises: [{ ...s.exercises[0], sets: [{ ...s.exercises[0].sets[0], weightKg: 65 }] }, { exerciseId: 'squat', restSec: 120, sets: [] }] });
+    st.finished.value = [];
+    await st.boot();
+    expect(st.finished.value[0].exercises).toHaveLength(1);
+    expect(st.finished.value[0].exercises[0].sets[0].weightKg).toBe(65);
+  });
+});
